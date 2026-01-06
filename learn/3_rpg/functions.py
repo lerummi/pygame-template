@@ -1,7 +1,7 @@
 import pygame
 from pathlib import Path
 from itertools import chain
-from typing import Union, Tuple, Dict, Optional
+from typing import Tuple, Optional
 
 
 ORIENTATION_MAPPING = {"UP": 0, "LEFT": 1, "RIGHT": 2, "DOWN": 3}
@@ -11,24 +11,19 @@ MODE_PAGE_MAPPING = {
     "LANCE_OUT": list(range(7, 12)),
     "LANCE_USE": list(range(12, 16)),
     "LANCE_IN": list(range(11, 6, -1)),
-    "WALK": list(range(16, 25)),
+    "WALK": list(range(17, 24)),
     "SWORD_OUT": list((1, 25)),
     "SWORD_USE": list(chain(range(26, 31), range(29, 25, -1))),
     "SWORD_IN": list((25, 1)),
     "BOW_OUT": list(range(31, 36)),
     "BOW_SHOOT": list(range(36, 41)),
     "BOW_RELOAD": list(range(41, 43)),
-    "BOW_IN": list(range(25, 30, -1))
+    "BOW_IN": list(range(25, 30, -1)),
 }
 
 
 class Character:
-    def __init__(
-            self, 
-            image_path: Union[str, Path], 
-            position: Optional[Tuple] = (0, 0),
-            size: Optional[Tuple] = None
-        ):
+    def __init__(self, image_path, position=(0, 0), size: Optional[Tuple] = None):
 
         self.images = self.load_object_images(image_path, size)
         self.position = position
@@ -37,11 +32,7 @@ class Character:
         self.current_frame = 0
         self.orientation = "UP"
 
-    def load_object_images(
-            self, 
-            path: Union[str, Path], 
-            size: Optional[Tuple] = None
-        ) -> Dict[int, Dict[int, pygame.Surface]]:
+    def load_object_images(self, path, size=None):
 
         if not isinstance(path, Path):
             path = Path(path)
@@ -57,19 +48,17 @@ class Character:
 
             obj = pygame.image.load(file)
             if size is not None:
-                obj = pygame.transform.scale(obj, (50, 50))
+                obj = pygame.transform.scale(obj, size)
 
             images[orient][page] = obj
 
         return images
-    
+
     def set_mode(self, mode: str):
 
         if mode not in MODE_PAGE_MAPPING:
-            raise ValueError(
-                f"Mode {mode} does not exist! Choose from {list(MODE_PAGE_MAPPING)}"
-            )
-        
+            raise ValueError(f"Mode {mode} choose from {list(MODE_PAGE_MAPPING)}")
+
         self.current_mode = mode
         self.current_frame = 0
 
@@ -92,16 +81,16 @@ class Character:
     def next(self):
 
         mode_pages = MODE_PAGE_MAPPING[self.current_mode]
-        if len(mode_pages) > self.current_frame:
+        if len(mode_pages) > self.current_frame + 1:
             self.current_frame += 1
         elif self.current_mode == "WALK":
-            self.current_frame = 0
+            self.reset()
 
     def reset(self):
         self.current_frame = 0
 
     def draw(self, screen):
         image = self.get_image()
-        rect = image.get_rect(topleft=self.position)
+        rect = image.get_rect(center=self.position)
 
-        screen.blit(image, self.rect)
+        screen.blit(image, rect)
