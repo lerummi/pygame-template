@@ -34,7 +34,13 @@ if [ -n "$1" ]; then
         exit 1
     fi
 
-    # Validate main.py exists
+    # Special handling for editor (Streamlit app)
+    if [ "$APP_DIR" = "editor" ]; then
+        echo "Starting Streamlit editor..."
+        exec streamlit run editor/app.py
+    fi
+
+    # Validate main.py exists for pygame apps
     if [ ! -f "$APP_DIR/main.py" ]; then
         echo "Error: main.py not found in '$APP_DIR'"
         exit 1
